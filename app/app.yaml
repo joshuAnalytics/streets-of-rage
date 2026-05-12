@@ -1,0 +1,17 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "app:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: SOR_CATALOG
+    value: "josh_sandbox_feb_catalog"
+  - name: SOR_SCHEMA
+    value: "london_mobility"
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "5c7547554cdc74fc"

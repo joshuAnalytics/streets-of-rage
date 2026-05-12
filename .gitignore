@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-gen/
+venv/
+.env
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Build artifacts (rebuild from source)
+app/frontend/dist/
+
+# Generated / cache
+cache/
+.screenshots/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Databricks
+.databricks/

@@ -1,0 +1,488 @@
+/* ============================================================
+   STREETS OF RAGE — Mobility Data Analysis
+   Aesthetic: late-80s SEGA arcade. Brick reds, hot pinks, electric
+   cyans on near-black. Pixel headers, chunky neon outlines, CRT
+   scanline overlay. Map kept dark so neon routes pop.
+   ============================================================ */
+
+:root {
+  --sor-bg:        #0a0510;
+  --sor-bg-2:      #150818;
+  --sor-panel:     rgba(20, 10, 28, 0.82);
+  --sor-panel-2:   rgba(40, 16, 48, 0.65);
+  --sor-red:       #ff2f4a;    /* logo red */
+  --sor-red-deep:  #b91530;
+  --sor-pink:      #ff3da6;
+  --sor-cyan:      #19f0ff;
+  --sor-yellow:    #ffd62f;
+  --sor-purple:    #5b1a8a;
+  --sor-edge:      #2a0d3a;
+  --sor-text:      #f6e9ff;
+  --sor-text-dim:  #9b8fb5;
+  --sor-grid:      rgba(255, 61, 166, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--sor-bg);
+  color: var(--sor-text);
+  font-family: 'VT323', 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+}
+
+button { font-family: inherit; }
+
+/* CRT scanlines — light touch over the map only, not the panels */
+.map-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 650;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.0) 0,
+      rgba(0,0,0,0.0) 2px,
+      rgba(0,0,0,0.10) 3px,
+      rgba(0,0,0,0.0) 4px
+    ),
+    radial-gradient(ellipse at center, transparent 60%, rgba(20,5,30,0.55) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* layout shell */
+.shell {
+  display: grid;
+  grid-template-columns: 320px 1fr 360px;
+  grid-template-rows: 64px 1fr;
+  grid-template-areas:
+    "header header header"
+    "left   map    right";
+  height: 100vh;
+  width: 100vw;
+  background:
+    linear-gradient(180deg, #1a0922 0%, #0a0510 80%),
+    repeating-linear-gradient(0deg,  var(--sor-grid) 0 1px, transparent 1px 60px),
+    repeating-linear-gradient(90deg, var(--sor-grid) 0 1px, transparent 1px 60px);
+}
+
+/* ===== header ===== */
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px;
+  background: linear-gradient(180deg, #260a36 0%, #0a0510 100%);
+  border-bottom: 2px solid var(--sor-red);
+  box-shadow: 0 0 24px var(--sor-red-deep), inset 0 -6px 0 #4a0c2f;
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--sor-pink), var(--sor-cyan), var(--sor-red), transparent);
+  filter: blur(2px);
+}
+
+.header h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 22px;
+  margin: 0;
+  color: var(--sor-red);
+  text-shadow:
+    0 0 1px #fff,
+    2px 2px 0 #000,
+    4px 4px 0 var(--sor-red-deep),
+    0 0 12px rgba(255, 47, 74, 0.6);
+  letter-spacing: 0.05em;
+}
+
+.header h1 .of {
+  color: var(--sor-yellow);
+  text-shadow: 2px 2px 0 #000, 0 0 8px rgba(255, 214, 47, 0.6);
+}
+
+.header .sub {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.5em;
+  font-size: 14px;
+  color: var(--sor-cyan);
+  text-shadow: 0 0 8px var(--sor-cyan);
+  padding-left: 22px;
+  border-left: 1px solid rgba(25, 240, 255, 0.4);
+  height: 24px;
+  line-height: 24px;
+}
+
+.header .spacer { flex: 1; }
+
+.header .insert-coin {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--sor-yellow);
+  animation: blink 1s steps(2, end) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.2; }
+}
+
+/* ===== generic panel ===== */
+.panel {
+  background: var(--sor-panel);
+  border: 1px solid var(--sor-red-deep);
+  box-shadow:
+    0 0 0 1px rgba(255, 61, 166, 0.18),
+    0 0 22px rgba(255, 47, 74, 0.18),
+    inset 0 0 24px rgba(91, 26, 138, 0.35);
+  padding: 14px 14px 12px;
+  position: relative;
+}
+
+.panel h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  margin: 0 0 10px;
+  color: var(--sor-pink);
+  text-shadow: 0 0 8px rgba(255, 61, 166, 0.7);
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel h3::before {
+  content: '\25B6';
+  color: var(--sor-cyan);
+  font-size: 8px;
+}
+
+/* ===== left column ===== */
+.left {
+  grid-area: left;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-right: 1px solid var(--sor-edge);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat {
+  background: linear-gradient(180deg, rgba(255,47,74,0.08), rgba(0,0,0,0.4));
+  border: 1px solid rgba(255, 61, 166, 0.4);
+  padding: 10px 10px 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat .label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--sor-text-dim);
+  letter-spacing: 0.1em;
+}
+
+.stat .value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--sor-yellow);
+  text-shadow: 0 0 8px rgba(255, 214, 47, 0.7);
+  letter-spacing: 0.05em;
+}
+
+.stat .unit {
+  font-size: 14px;
+  color: var(--sor-cyan);
+  margin-left: 4px;
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--sor-red);
+  background: linear-gradient(180deg, #2a0a36, #0a0510);
+  color: var(--sor-text);
+  padding: 8px 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all .12s ease-out;
+  position: relative;
+}
+
+.btn:hover {
+  border-color: var(--sor-cyan);
+  color: var(--sor-cyan);
+  box-shadow: 0 0 14px rgba(25, 240, 255, 0.6), inset 0 0 14px rgba(25,240,255,0.15);
+}
+
+.btn.on {
+  background: linear-gradient(180deg, var(--sor-red), var(--sor-red-deep));
+  color: #fff;
+  border-color: #ffd6e0;
+  box-shadow: 0 0 18px rgba(255, 47, 74, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.2);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.btn.cyan.on {
+  background: linear-gradient(180deg, var(--sor-cyan), #0098aa);
+  border-color: #d6fcff;
+  box-shadow: 0 0 18px rgba(25, 240, 255, 0.8), inset 0 0 10px rgba(255,255,255,0.2);
+  color: #06222a;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.bar {
+  height: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 61, 166, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(45deg, var(--sor-pink) 0 4px, var(--sor-red) 4px 8px);
+  box-shadow: 0 0 10px rgba(255, 61, 166, 0.7);
+}
+
+.bar.cyan > span {
+  background: repeating-linear-gradient(45deg, var(--sor-cyan) 0 4px, #0bc7d8 4px 8px);
+  box-shadow: 0 0 10px rgba(25, 240, 255, 0.7);
+}
+
+/* ===== map column ===== */
+.map-wrap {
+  grid-area: map;
+  position: relative;
+  margin: 14px;
+  border: 2px solid var(--sor-red);
+  box-shadow:
+    0 0 0 1px var(--sor-pink),
+    0 0 30px rgba(255, 47, 74, 0.4),
+    inset 0 0 50px rgba(91, 26, 138, 0.5);
+  overflow: hidden;
+}
+
+.map-wrap .map {
+  position: absolute;
+  inset: 0;
+  background: #0a0510;
+}
+
+/* dark filter on tile imagery so the city reads as a Sega backdrop */
+.leaflet-tile-pane {
+  filter:
+    invert(0.95)
+    hue-rotate(170deg)
+    saturate(1.3)
+    brightness(0.85)
+    contrast(1.05);
+}
+
+/* corner HUD on the map */
+.hud {
+  position: absolute;
+  z-index: 600;
+  padding: 6px 10px;
+  background: rgba(10,5,16,0.85);
+  border: 1px solid var(--sor-pink);
+  color: var(--sor-cyan);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  text-shadow: 0 0 6px var(--sor-cyan);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+.hud.tl { top: 10px; left: 10px; }
+.hud.tr { top: 10px; right: 10px; }
+.hud.bl { bottom: 10px; left: 10px; }
+.hud.br { bottom: 10px; right: 10px; color: var(--sor-yellow); border-color: var(--sor-yellow); text-shadow: 0 0 6px var(--sor-yellow); }
+
+/* ===== right column ===== */
+.right {
+  grid-area: right;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-left: 1px solid var(--sor-edge);
+}
+
+.journey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.journey-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--sor-edge);
+  cursor: pointer;
+  transition: all .12s ease-out;
+}
+
+.journey-row:hover {
+  border-color: var(--sor-cyan);
+  background: rgba(25, 240, 255, 0.06);
+  transform: translateX(2px);
+}
+
+.journey-row.active {
+  border-color: var(--sor-yellow);
+  background: linear-gradient(90deg, rgba(255,214,47,0.18), rgba(255,47,74,0.10));
+  box-shadow: 0 0 16px rgba(255, 214, 47, 0.4);
+}
+
+.journey-row .id {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--sor-pink);
+}
+
+.journey-row .meta {
+  font-size: 14px;
+  color: var(--sor-text);
+  line-height: 1.2;
+}
+
+.journey-row .meta .who {
+  color: var(--sor-text-dim);
+  font-size: 12px;
+}
+
+.journey-row .km {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--sor-cyan);
+  text-shadow: 0 0 6px rgba(25, 240, 255, 0.6);
+  letter-spacing: 0.04em;
+}
+
+.vehicle-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 2px 4px;
+  letter-spacing: 0.1em;
+  border: 1px solid currentColor;
+}
+.vehicle-tag.ebike   { color: var(--sor-cyan); }
+.vehicle-tag.scooter { color: var(--sor-yellow); }
+
+.leaders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.leader {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 6px;
+  border-bottom: 1px dashed var(--sor-edge);
+}
+.leader .rank {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--sor-yellow);
+}
+.leader .name { color: var(--sor-text); }
+.leader .name .borough { color: var(--sor-text-dim); font-size: 12px; margin-left: 4px; }
+.leader .km {
+  font-family: 'Bebas Neue', sans-serif;
+  color: var(--sor-pink);
+  text-shadow: 0 0 6px rgba(255, 61, 166, 0.6);
+  font-size: 16px;
+}
+
+/* loading flash */
+.loading {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--sor-yellow);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  animation: blink 0.8s steps(2, end) infinite;
+  padding: 10px 4px;
+}
+
+/* trajectory glow markers */
+.player {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sor-yellow) 0%, var(--sor-red) 70%, transparent 100%);
+  box-shadow: 0 0 16px var(--sor-yellow), 0 0 32px var(--sor-red);
+}
+
+/* scrollbar */
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--sor-red-deep);
+  border: 1px solid var(--sor-pink);
+}
+
+/* leaflet popup tweaks */
+.leaflet-container { background: #07030c; font-family: 'VT323', monospace; }
+.leaflet-popup-content-wrapper {
+  background: var(--sor-panel);
+  color: var(--sor-text);
+  border: 1px solid var(--sor-pink);
+  border-radius: 0;
+  box-shadow: 0 0 20px rgba(255, 61, 166, 0.6);
+}
+.leaflet-popup-tip { background: var(--sor-pink); }
+.leaflet-control-attribution {
+  background: rgba(10,5,16,0.7);
+  color: var(--sor-text-dim) !important;
+}
+.leaflet-control-attribution a { color: var(--sor-cyan) !important; }
+.leaflet-control-zoom a {
+  background: var(--sor-panel) !important;
+  color: var(--sor-pink) !important;
+  border: 1px solid var(--sor-pink) !important;
+  text-shadow: 0 0 6px rgba(255, 61, 166, 0.6);
+}

@@ -1,0 +1,5 @@
+osmnx==1.9.4
+pandas>=2.2
+pyarrow>=15
+faker>=24
+shapely>=2
